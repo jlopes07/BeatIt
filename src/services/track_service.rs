@@ -1,5 +1,6 @@
 use sqlx::SqlitePool;
 
+use crate::models::track::Track;
 use crate::repositories::track_repository;
 
 pub async fn create(
@@ -64,4 +65,11 @@ pub async fn update_by_id(
         file_path,
     )
     .await
+}
+
+pub async fn search(
+    pool: &SqlitePool,
+    query: &str,
+) -> Result<Vec<Track>, sqlx::Error> {
+    track_repository::search(pool, query).await
 }

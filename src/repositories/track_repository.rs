@@ -132,3 +132,35 @@ pub async fn update_by_id(
 
     Ok(result.rows_affected())
 }
+
+pub async fn search(
+    pool: &SqlitePool,
+    query: &str,
+) -> Result<Vec<Track>, sqlx::Error> {
+    sqlx::query_as::<_, Track>(
+        r#"
+        SELECT
+            id,
+            title,
+            artist,
+            album,
+            genre,
+            duration_seconds,
+            file_path,
+            created_at
+        FROM tracks
+        WHERE
+            title LIKE ? OR
+            artist LIKE ? OR
+            album LIKE ? OR
+            genre LIKE ?
+        ORDER BY title
+        "#,
+    )
+    .bind(format!("%{}%", query))
+    .bind(format!("%{}%", query))
+    .bind(format!("%{}%", query))
+    .bind(format!("%{}%", query))
+    .fetch_all(pool)
+    .await
+}

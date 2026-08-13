@@ -17,6 +17,7 @@ fn api_routes(state: AppState) -> Router {
             "/tracks",
             post(tracks::create_track).get(tracks::find_all),
         )
+        .route("/tracks/search", get(tracks::search))
         .route(
             "/tracks/{id}",
             get(tracks::find_by_id)

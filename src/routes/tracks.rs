@@ -1,10 +1,20 @@
-use axum::{extract::{Path, State}, http::StatusCode, Json};
+use axum::{
+    extract::{Path, Query, State},
+    http::StatusCode,
+    Json,
+};
+use serde::Deserialize;
 
 use crate::models::create_track_request::CreateTrackRequest;
 use crate::models::track_response::TrackResponse;
 use crate::models::update_track_request::UpdateTrackRequest;
 use crate::services::track_service;
 use crate::state::AppState;
+
+#[derive(Debug, Deserialize)]
+pub struct SearchTracksQuery {
+    pub q: String,
+}
 
 pub async fn create_track(
     State(state): State<AppState>,
@@ -86,4 +96,21 @@ pub async fn update_by_id(
     }
 
     Ok(StatusCode::NO_CONTENT)
+}
+
+pub async fn search(
+    State(state): State<AppState>,
+    Query(query): Query<SearchTracksQuery>,
+) -> Result<Json<Vec<TrackResponse>>, StatusCode> {
+    track_service::search(&state.db, &query.q)
+        .await
+        .map(|tracks| {
+            Json(
+                tracks
+                    .into_iter()
+                    .map(TrackResponse::from)
+                    .collect(),
+            )
+        })
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }
