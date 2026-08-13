@@ -4,5 +4,10 @@ pub mod health;
 
 pub fn create_routes() -> Router {
     Router::new()
-        .route("/api/health", get(health::health))
+        .nest("/api", api_routes())
+}
+
+fn api_routes() -> Router {
+    Router::new()
+        .route("/health", get(health::health))
 }
