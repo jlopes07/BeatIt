@@ -1,6 +1,7 @@
 mod app;
 mod config;
 mod database;
+mod models;
 mod routes;
 mod server;
 mod state;
@@ -12,6 +13,10 @@ async fn main() {
     let db = database::create_pool("sqlite://beatit.db")
         .await
         .expect("Nao foi possivel conectar ao banco de dados");
+
+    database::check_connection(&db)
+        .await
+        .expect("Nao foi possivel verificar a conexao com o banco de dados");
 
     let state = state::AppState {
         config: config.clone(),

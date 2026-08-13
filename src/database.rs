@@ -13,3 +13,11 @@ pub async fn create_pool(database_url: &str) -> Result<SqlitePool, sqlx::Error> 
         .connect_with(options)
         .await
 }
+
+pub async fn check_connection(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT 1")
+        .execute(pool)
+        .await?;
+
+    Ok(())
+}
