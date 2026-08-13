@@ -49,3 +49,15 @@ pub async fn find_by_id(
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
 }
+
+pub async fn delete_by_id(
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+) -> Result<StatusCode, StatusCode> {
+    match track_service::delete_by_id(&state.db, id).await {
+        Ok(1) => Ok(StatusCode::NO_CONTENT),
+        Ok(0) => Err(StatusCode::NOT_FOUND),
+        Ok(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+        Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+    }
+}

@@ -35,3 +35,10 @@ pub async fn find_by_id(
 ) -> Result<Option<crate::models::track::Track>, sqlx::Error> {
     track_repository::find_by_id(pool, id).await
 }
+
+pub async fn delete_by_id(
+    pool: &SqlitePool,
+    id: i64,
+) -> Result<u64, sqlx::Error> {
+    track_repository::delete_by_id(pool, id).await
+}

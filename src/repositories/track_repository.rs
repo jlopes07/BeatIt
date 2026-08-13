@@ -46,6 +46,23 @@ pub async fn find_by_id(
     .await
 }
 
+pub async fn delete_by_id(
+    pool: &SqlitePool,
+    id: i64,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query(
+        r#"
+        DELETE FROM tracks
+        WHERE id = ?
+        "#,
+    )
+    .bind(id)
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}
+
 pub async fn create(
     pool: &SqlitePool,
     title: &str,
