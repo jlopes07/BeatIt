@@ -1,7 +1,11 @@
-use axum::Json;
+use axum::{extract::State, Json};
 use serde_json::{json, Value};
 
-pub async fn health() -> Json<Value> {
+use crate::state::AppState;
+
+pub async fn health(
+    State(_state): State<AppState>,
+) -> Json<Value> {
     Json(json!({
         "status": "ok"
     }))
