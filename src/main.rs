@@ -1,17 +1,21 @@
-use axum::{routing::get, Router};
+use tokio::net::TcpListener;
 
+mod app;
+mod config;
 mod routes;
 
 #[tokio::main]
 async fn main() {
-    let app = Router::new()
-        .route("/api/health", get(routes::health::health));
+    let config = config::Config::new().unwrap();
+    let app = app::create_app();
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    let address = config.address();
+
+    let listener = TcpListener::bind(&address)
         .await
         .unwrap();
 
-    println!("BeatIt server running at http://127.0.0.1:3000");
+    println!("BeatIt server running at http://{}", address);
 
     axum::serve(listener, app)
         .await
