@@ -22,6 +22,30 @@ pub async fn find_all(pool: &SqlitePool) -> Result<Vec<Track>, sqlx::Error> {
     .await
 }
 
+pub async fn find_by_id(
+    pool: &SqlitePool,
+    id: i64,
+) -> Result<Option<Track>, sqlx::Error> {
+    sqlx::query_as::<_, Track>(
+        r#"
+        SELECT
+            id,
+            title,
+            artist,
+            album,
+            genre,
+            duration_seconds,
+            file_path,
+            created_at
+        FROM tracks
+        WHERE id = ?
+        "#,
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await
+}
+
 pub async fn create(
     pool: &SqlitePool,
     title: &str,

@@ -1,4 +1,4 @@
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{extract::{Path, State}, http::StatusCode, Json};
 
 use crate::models::create_track_request::CreateTrackRequest;
 use crate::models::track_response::TrackResponse;
@@ -37,4 +37,15 @@ pub async fn find_all(
             )
         })
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
+}
+
+pub async fn find_by_id(
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+) -> Result<Json<TrackResponse>, StatusCode> {
+    match track_service::find_by_id(&state.db, id).await {
+        Ok(Some(track)) => Ok(Json(TrackResponse::from(track))),
+        Ok(None) => Err(StatusCode::NOT_FOUND),
+        Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+    }
 }

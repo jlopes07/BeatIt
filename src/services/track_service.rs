@@ -28,3 +28,10 @@ pub async fn find_all(
 ) -> Result<Vec<crate::models::track::Track>, sqlx::Error> {
     track_repository::find_all(pool).await
 }
+
+pub async fn find_by_id(
+    pool: &SqlitePool,
+    id: i64,
+) -> Result<Option<crate::models::track::Track>, sqlx::Error> {
+    track_repository::find_by_id(pool, id).await
+}
