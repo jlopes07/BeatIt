@@ -2,6 +2,7 @@ use axum::{extract::{Path, State}, http::StatusCode, Json};
 
 use crate::models::create_track_request::CreateTrackRequest;
 use crate::models::track_response::TrackResponse;
+use crate::models::update_track_request::UpdateTrackRequest;
 use crate::services::track_service;
 use crate::state::AppState;
 
@@ -60,4 +61,29 @@ pub async fn delete_by_id(
         Ok(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
+}
+
+pub async fn update_by_id(
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+    Json(request): Json<UpdateTrackRequest>,
+) -> Result<StatusCode, StatusCode> {
+    let rows_affected = track_service::update_by_id(
+        &state.db,
+        id,
+        &request.title,
+        &request.artist,
+        request.album.as_deref(),
+        request.genre.as_deref(),
+        request.duration_seconds,
+        &request.file_path,
+    )
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    if rows_affected == 0 {
+        return Err(StatusCode::NOT_FOUND);
+    }
+
+    Ok(StatusCode::NO_CONTENT)
 }

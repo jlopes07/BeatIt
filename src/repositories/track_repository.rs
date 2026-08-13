@@ -96,3 +96,39 @@ pub async fn create(
 
     Ok(result.last_insert_rowid())
 }
+
+pub async fn update_by_id(
+    pool: &SqlitePool,
+    id: i64,
+    title: &str,
+    artist: &str,
+    album: Option<&str>,
+    genre: Option<&str>,
+    duration_seconds: Option<i64>,
+    file_path: &str,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query(
+        r#"
+        UPDATE tracks
+        SET
+            title = ?,
+            artist = ?,
+            album = ?,
+            genre = ?,
+            duration_seconds = ?,
+            file_path = ?
+        WHERE id = ?
+        "#,
+    )
+    .bind(title)
+    .bind(artist)
+    .bind(album)
+    .bind(genre)
+    .bind(duration_seconds)
+    .bind(file_path)
+    .bind(id)
+    .execute(pool)
+    .await?;
+
+    Ok(result.rows_affected())
+}

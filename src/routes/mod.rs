@@ -19,7 +19,9 @@ fn api_routes(state: AppState) -> Router {
         )
         .route(
             "/tracks/{id}",
-            get(tracks::find_by_id).delete(tracks::delete_by_id),
+            get(tracks::find_by_id)
+                .delete(tracks::delete_by_id)
+                .put(tracks::update_by_id),
         )
         .with_state(state)
 }

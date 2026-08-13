@@ -42,3 +42,26 @@ pub async fn delete_by_id(
 ) -> Result<u64, sqlx::Error> {
     track_repository::delete_by_id(pool, id).await
 }
+
+pub async fn update_by_id(
+    pool: &SqlitePool,
+    id: i64,
+    title: &str,
+    artist: &str,
+    album: Option<&str>,
+    genre: Option<&str>,
+    duration_seconds: Option<i64>,
+    file_path: &str,
+) -> Result<u64, sqlx::Error> {
+    track_repository::update_by_id(
+        pool,
+        id,
+        title,
+        artist,
+        album,
+        genre,
+        duration_seconds,
+        file_path,
+    )
+    .await
+}
