@@ -1,18 +1,9 @@
 use axum::{extract::State, http::StatusCode, Json};
-use serde::Deserialize;
 
+use crate::models::create_track_request::CreateTrackRequest;
+use crate::models::track_response::TrackResponse;
 use crate::services::track_service;
 use crate::state::AppState;
-
-#[derive(Deserialize)]
-pub struct CreateTrackRequest {
-    pub title: String,
-    pub artist: String,
-    pub album: Option<String>,
-    pub genre: Option<String>,
-    pub duration_seconds: Option<i64>,
-    pub file_path: String,
-}
 
 pub async fn create_track(
     State(state): State<AppState>,
@@ -34,9 +25,16 @@ pub async fn create_track(
 
 pub async fn find_all(
     State(state): State<AppState>,
-) -> Result<Json<Vec<crate::models::track::Track>>, StatusCode> {
+) -> Result<Json<Vec<TrackResponse>>, StatusCode> {
     track_service::find_all(&state.db)
         .await
-        .map(Json)
+        .map(|tracks| {
+            Json(
+                tracks
+                    .into_iter()
+                    .map(TrackResponse::from)
+                    .collect(),
+            )
+        })
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }
