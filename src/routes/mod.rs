@@ -1,8 +1,9 @@
-use axum::{routing::get, Router};
+use axum::{routing::{get, post}, Router};
 
 use crate::state::AppState;
 
 pub mod health;
+pub mod tracks;
 
 pub fn create_routes(state: AppState) -> Router {
     Router::new()
@@ -12,5 +13,9 @@ pub fn create_routes(state: AppState) -> Router {
 fn api_routes(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health::health))
+        .route(
+            "/tracks",
+            post(tracks::create_track).get(tracks::find_all),
+        )
         .with_state(state)
 }

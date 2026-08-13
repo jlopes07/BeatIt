@@ -2,8 +2,10 @@ mod app;
 mod config;
 mod database;
 mod models;
+mod repositories;
 mod routes;
 mod server;
+mod services;
 mod state;
 
 #[tokio::main]

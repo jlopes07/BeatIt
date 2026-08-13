@@ -1,0 +1,30 @@
+use sqlx::SqlitePool;
+
+use crate::repositories::track_repository;
+
+pub async fn create(
+    pool: &SqlitePool,
+    title: &str,
+    artist: &str,
+    album: Option<&str>,
+    genre: Option<&str>,
+    duration_seconds: Option<i64>,
+    file_path: &str,
+) -> Result<i64, sqlx::Error> {
+    track_repository::create(
+        pool,
+        title,
+        artist,
+        album,
+        genre,
+        duration_seconds,
+        file_path,
+    )
+    .await
+}
+
+pub async fn find_all(
+    pool: &SqlitePool,
+) -> Result<Vec<crate::models::track::Track>, sqlx::Error> {
+    track_repository::find_all(pool).await
+}

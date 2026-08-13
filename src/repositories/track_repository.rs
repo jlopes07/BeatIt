@@ -1,0 +1,57 @@
+use sqlx::SqlitePool;
+
+use crate::models::track::Track;
+
+pub async fn find_all(pool: &SqlitePool) -> Result<Vec<Track>, sqlx::Error> {
+    sqlx::query_as::<_, Track>(
+        r#"
+        SELECT
+            id,
+            title,
+            artist,
+            album,
+            genre,
+            duration_seconds,
+            file_path,
+            created_at
+        FROM tracks
+        ORDER BY id
+        "#,
+    )
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn create(
+    pool: &SqlitePool,
+    title: &str,
+    artist: &str,
+    album: Option<&str>,
+    genre: Option<&str>,
+    duration_seconds: Option<i64>,
+    file_path: &str,
+) -> Result<i64, sqlx::Error> {
+    let result = sqlx::query(
+        r#"
+        INSERT INTO tracks (
+            title,
+            artist,
+            album,
+            genre,
+            duration_seconds,
+            file_path
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        "#,
+    )
+    .bind(title)
+    .bind(artist)
+    .bind(album)
+    .bind(genre)
+    .bind(duration_seconds)
+    .bind(file_path)
+    .execute(pool)
+    .await?;
+
+    Ok(result.last_insert_rowid())
+}

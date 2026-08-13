@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, sqlx::FromRow)]
+#[derive(Debug, Clone, serde::Serialize, sqlx::FromRow)]
 pub struct Track {
 	pub id: i64,
 	pub title: String,
